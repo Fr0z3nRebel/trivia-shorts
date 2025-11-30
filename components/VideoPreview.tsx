@@ -81,33 +81,6 @@ export default function VideoPreview({
       <div className="absolute bottom-2 right-2 text-xs opacity-70">
         {currentQuestionIndex + 1} / {quiz.questions.length}
       </div>
-
-      <div className="absolute bottom-2 left-2 flex space-x-1">
-        <button
-          onClick={() =>
-            onQuestionChange(
-              currentQuestionIndex > 0
-                ? currentQuestionIndex - 1
-                : quiz.questions.length - 1
-            )
-          }
-          className="px-2 py-1 text-xs bg-white bg-opacity-20 rounded hover:bg-opacity-30 transition"
-        >
-          ← Prev
-        </button>
-        <button
-          onClick={() =>
-            onQuestionChange(
-              currentQuestionIndex < quiz.questions.length - 1
-                ? currentQuestionIndex + 1
-                : 0
-            )
-          }
-          className="px-2 py-1 text-xs bg-white bg-opacity-20 rounded hover:bg-opacity-30 transition"
-        >
-          Next →
-        </button>
-      </div>
     </div>
   );
 }

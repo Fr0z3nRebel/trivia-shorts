@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Quiz } from "@/types/quiz";
 import VideoPreview from "./VideoPreview";
+import VideoDemo from "./VideoDemo";
 
 interface VideoExporterProps {
   quiz: Quiz;
@@ -12,6 +13,8 @@ export default function VideoExporter({ quiz }: VideoExporterProps) {
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState(0);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [showDemo, setShowDemo] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const handleExport = async () => {
     setExporting(true);
@@ -74,13 +77,88 @@ export default function VideoExporter({ quiz }: VideoExporterProps) {
       <h2 className="text-2xl font-bold mb-6 text-gray-900">Export Video</h2>
 
       <div className="mb-6">
-        <div className="bg-black rounded-lg overflow-hidden mb-4 mx-auto" style={{ aspectRatio: "9/16", maxWidth: "320px", maxHeight: "568px" }}>
-          <VideoPreview
-            quiz={quiz}
-            currentQuestionIndex={currentQuestionIndex}
-            onQuestionChange={setCurrentQuestionIndex}
-          />
+        <div className="flex justify-center gap-4 mb-4">
+          <button
+            onClick={() => {
+              setShowDemo(false);
+              setIsPlaying(false);
+            }}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              !showDemo
+                ? "bg-blue-600 text-white"
+                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+            }`}
+          >
+            Preview
+          </button>
+          <button
+            onClick={() => {
+              setShowDemo(true);
+              setIsPlaying(true);
+            }}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              showDemo
+                ? "bg-blue-600 text-white"
+                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+            }`}
+          >
+            Demo Video
+          </button>
         </div>
+
+        <div className="bg-black rounded-lg overflow-hidden mb-4 mx-auto" style={{ aspectRatio: "9/16", maxWidth: "320px", maxHeight: "568px" }}>
+          {showDemo ? (
+            <VideoDemo
+              quiz={quiz}
+              isPlaying={isPlaying}
+              onTogglePlay={() => setIsPlaying(!isPlaying)}
+            />
+          ) : (
+            <VideoPreview
+              quiz={quiz}
+              currentQuestionIndex={currentQuestionIndex}
+              onQuestionChange={setCurrentQuestionIndex}
+            />
+          )}
+        </div>
+
+        {showDemo ? (
+          <div className="flex justify-center mb-4">
+            <button
+              onClick={() => setIsPlaying(!isPlaying)}
+              className="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition shadow-lg"
+            >
+              {isPlaying ? "⏸ Pause" : "▶ Play"}
+            </button>
+          </div>
+        ) : (
+          <div className="flex justify-center gap-2 mb-4">
+            <button
+              onClick={() =>
+                setCurrentQuestionIndex(
+                  currentQuestionIndex > 0
+                    ? currentQuestionIndex - 1
+                    : quiz.questions.length - 1
+                )
+              }
+              className="px-4 py-2 bg-gray-200 text-gray-900 font-semibold rounded-lg hover:bg-gray-300 transition"
+            >
+              ← Prev
+            </button>
+            <button
+              onClick={() =>
+                setCurrentQuestionIndex(
+                  currentQuestionIndex < quiz.questions.length - 1
+                    ? currentQuestionIndex + 1
+                    : 0
+                )
+              }
+              className="px-4 py-2 bg-gray-200 text-gray-900 font-semibold rounded-lg hover:bg-gray-300 transition"
+            >
+              Next →
+            </button>
+          </div>
+        )}
 
         <div className="bg-gray-100 rounded-lg p-4 mb-4">
           <h3 className="font-semibold mb-2">Video Settings</h3>
