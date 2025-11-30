@@ -12,6 +12,7 @@ interface VideoExporterProps {
 export default function VideoExporter({ quiz }: VideoExporterProps) {
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState(0);
+  const [exportStage, setExportStage] = useState<string>("");
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [showDemo, setShowDemo] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -20,38 +21,77 @@ export default function VideoExporter({ quiz }: VideoExporterProps) {
     setExporting(true);
     setExportProgress(0);
 
+    // Generate export ID for progress tracking
+    const exportId = `export-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+
     try {
-      // In a real implementation, you would call a server-side API
-      // to render the video using Remotion's renderMedia function
-      // For now, we'll simulate export
-      
+      // Start polling for progress
+      const progressInterval = setInterval(async () => {
+        try {
+          const progressResponse = await fetch(`/api/export-progress?id=${exportId}`);
+          if (progressResponse.ok) {
+            const progress = await progressResponse.json();
+            
+            // Calculate overall progress
+            // Bundling: 0-5%, Rendering + Encoding: 5-95%, Complete: 100%
+            // Note: Encoding happens concurrently with rendering in Remotion
+            let overallProgress = 0;
+            let stageText = "";
+            
+            if (progress.stage === "bundling") {
+              overallProgress = 2;
+              stageText = "Bundling Remotion code...";
+            } else if (progress.stage === "rendering" || progress.stage === "encoding") {
+              // Rendering and encoding happen together, so we track both
+              // Rendering accounts for 60% of work, encoding for 30%
+              const renderProgress = progress.totalFrames > 0 
+                ? (progress.renderedFrames / progress.totalFrames) * 60 
+                : 0;
+              const encodeProgress = progress.totalFrames > 0
+                ? (progress.encodedFrames / progress.totalFrames) * 30
+                : 0;
+              
+              // Total progress is sum of both (they happen concurrently)
+              overallProgress = 5 + renderProgress + encodeProgress;
+              
+              if (progress.renderedFrames >= progress.totalFrames) {
+                stageText = `Encoding video: ${progress.encodedFrames}/${progress.totalFrames} frames`;
+              } else {
+                stageText = `Rendering frames: ${progress.renderedFrames}/${progress.totalFrames}`;
+              }
+            } else if (progress.stage === "complete") {
+              overallProgress = 95;
+              stageText = "Finalizing video...";
+            } else if (progress.stage === "error") {
+              clearInterval(progressInterval);
+              throw new Error(progress.error || "Export failed");
+            }
+            
+            setExportProgress(Math.min(overallProgress, 95)); // Cap at 95% until download starts
+            setExportStage(stageText);
+          }
+        } catch (err) {
+          // Progress polling failed, but don't stop the export
+          console.error("Progress polling error:", err);
+        }
+      }, 2000); // Poll every 2 seconds
+
+      // Start the export
       const response = await fetch("/api/export-video", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ quiz }),
+        body: JSON.stringify({ quiz, exportId }),
       });
 
-      if (!response.ok) {
-        throw new Error("Export failed");
-      }
-
-      // Simulate export progress
-      const interval = setInterval(() => {
-        setExportProgress((prev) => {
-          if (prev >= 90) {
-            clearInterval(interval);
-            return 90;
-          }
-          return prev + 10;
-        });
-      }, 500);
-
-      await new Promise((resolve) => setTimeout(resolve, 5000));
-      
-      clearInterval(interval);
+      clearInterval(progressInterval);
       setExportProgress(100);
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: "Export failed" }));
+        throw new Error(errorData.error || "Export failed");
+      }
       
       // Get the video blob and trigger download
       const blob = await response.blob();
@@ -65,9 +105,10 @@ export default function VideoExporter({ quiz }: VideoExporterProps) {
       document.body.removeChild(a);
     } catch (error) {
       console.error("Export error:", error);
-      alert("Failed to export video. Please try again.");
+      alert(error instanceof Error ? error.message : "Failed to export video. Please try again.");
     } finally {
       setExporting(false);
+      setExportStage("");
       setTimeout(() => setExportProgress(0), 2000);
     }
   };
@@ -173,8 +214,8 @@ export default function VideoExporter({ quiz }: VideoExporterProps) {
         {exporting && (
           <div className="mb-4">
             <div className="flex justify-between text-sm text-gray-600 mb-2">
-              <span>Exporting video...</span>
-              <span>{exportProgress}%</span>
+              <span>{exportStage || "Starting export..."}</span>
+              <span>{Math.round(exportProgress)}%</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2.5">
               <div

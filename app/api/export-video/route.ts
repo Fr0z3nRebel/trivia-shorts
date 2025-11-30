@@ -9,6 +9,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const quiz: Quiz = body.quiz;
+    const exportId: string = body.exportId || `export-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 
     if (!quiz) {
       return NextResponse.json(
@@ -29,9 +30,9 @@ export async function POST(request: NextRequest) {
     // Dynamically import Remotion server code to avoid bundling issues
     const { renderQuizVideo } = await import("@/lib/remotion-server");
 
-    // Render the video
-    console.log("Calling renderQuizVideo...");
-    const outputPath = await renderQuizVideo(quiz);
+    // Render the video (this will update progress in the store)
+    console.log("Calling renderQuizVideo with exportId:", exportId);
+    const outputPath = await renderQuizVideo(quiz, exportId);
     console.log("Video rendered successfully:", outputPath);
 
     // Read the video file
@@ -39,6 +40,10 @@ export async function POST(request: NextRequest) {
 
     // Clean up the temporary file (optional, but good practice)
     // Note: In production, you might want to keep files for a period or use a storage service
+
+    // Clean up progress entry
+    const { deleteProgress } = await import("@/lib/progress-store");
+    deleteProgress(exportId);
 
     // Return the video as a blob
     return new NextResponse(videoBuffer, {
