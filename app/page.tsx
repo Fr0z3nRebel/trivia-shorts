@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Quiz } from "@/types/quiz";
+import { Quiz, TokenUsage } from "@/types/quiz";
 import QuizGenerator from "@/components/QuizGenerator";
 import QuizEditor from "@/components/QuizEditor";
 import VideoExporter from "@/components/VideoExporter";
@@ -9,9 +9,11 @@ import VideoExporter from "@/components/VideoExporter";
 export default function Home() {
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [step, setStep] = useState<"generate" | "edit" | "export">("generate");
+  const [tokenUsage, setTokenUsage] = useState<TokenUsage | null>(null);
 
-  const handleQuizGenerated = (generatedQuiz: Quiz) => {
+  const handleQuizGenerated = (generatedQuiz: Quiz, usage: TokenUsage | null) => {
     setQuiz(generatedQuiz);
+    setTokenUsage(usage);
     setStep("edit");
   };
 
@@ -81,6 +83,26 @@ export default function Home() {
 
           {step === "export" && quiz && <VideoExporter quiz={quiz} />}
         </div>
+
+        {tokenUsage && (
+          <div className="mt-6 bg-white rounded-lg shadow-md p-4 border border-gray-200">
+            <h3 className="text-xs font-semibold text-gray-600 mb-2 uppercase tracking-wide">Token Usage</h3>
+            <div className="grid grid-cols-3 gap-4 text-sm">
+              <div>
+                <div className="text-gray-500 text-xs font-medium mb-1">Prompt</div>
+                <div className="text-gray-700">{tokenUsage.promptTokens.toLocaleString()} tokens</div>
+              </div>
+              <div>
+                <div className="text-gray-500 text-xs font-medium mb-1">Completion</div>
+                <div className="text-gray-700">{tokenUsage.completionTokens.toLocaleString()} tokens</div>
+              </div>
+              <div>
+                <div className="text-gray-500 text-xs font-medium mb-1">Total</div>
+                <div className="text-gray-900 font-semibold">{tokenUsage.totalTokens.toLocaleString()} tokens</div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );

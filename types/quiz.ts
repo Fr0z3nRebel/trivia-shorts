@@ -29,3 +29,14 @@ export interface QuizGenerationRequest {
   difficulty?: "easy" | "medium" | "hard";
 }
 
+export interface TokenUsage {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+}
+
+export interface QuizGenerationResponse {
+  quiz: Quiz;
+  tokenUsage: TokenUsage | null;
+}
+

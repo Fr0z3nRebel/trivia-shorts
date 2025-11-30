@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Quiz, QuizGenerationRequest } from "@/types/quiz";
+import { Quiz, QuizGenerationRequest, QuizGenerationResponse, TokenUsage } from "@/types/quiz";
 
 interface QuizGeneratorProps {
-  onQuizGenerated: (quiz: Quiz) => void;
+  onQuizGenerated: (quiz: Quiz, tokenUsage: TokenUsage | null) => void;
 }
 
 export default function QuizGenerator({ onQuizGenerated }: QuizGeneratorProps) {
@@ -13,11 +13,13 @@ export default function QuizGenerator({ onQuizGenerated }: QuizGeneratorProps) {
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tokenUsage, setTokenUsage] = useState<{ promptTokens: number; completionTokens: number; totalTokens: number } | null>(null);
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setTokenUsage(null);
 
     try {
       const request: QuizGenerationRequest = {
@@ -39,8 +41,9 @@ export default function QuizGenerator({ onQuizGenerated }: QuizGeneratorProps) {
         throw new Error(errorData.error || "Failed to generate quiz");
       }
 
-      const quiz: Quiz = await response.json();
-      onQuizGenerated(quiz);
+      const data: QuizGenerationResponse = await response.json();
+      setTokenUsage(data.tokenUsage);
+      onQuizGenerated(data.quiz, data.tokenUsage);
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
     } finally {
@@ -104,6 +107,7 @@ export default function QuizGenerator({ onQuizGenerated }: QuizGeneratorProps) {
             {error}
           </div>
         )}
+
 
         <button
           type="submit"

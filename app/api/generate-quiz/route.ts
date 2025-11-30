@@ -74,7 +74,19 @@ Make sure the correctAnswer is the index (0-3) of the correct option in the opti
     const parsedQuiz = JSON.parse(content);
     const validatedQuiz = QuizSchema.parse(parsedQuiz);
 
-    return NextResponse.json(validatedQuiz);
+    // Extract token usage from the completion response
+    const tokenUsage = completion.usage
+      ? {
+          promptTokens: completion.usage.prompt_tokens,
+          completionTokens: completion.usage.completion_tokens,
+          totalTokens: completion.usage.total_tokens,
+        }
+      : null;
+
+    return NextResponse.json({
+      quiz: validatedQuiz,
+      tokenUsage,
+    });
   } catch (error) {
     console.error("Error generating quiz:", error);
     if (error instanceof Error) {
