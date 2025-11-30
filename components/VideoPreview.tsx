@@ -24,7 +24,7 @@ export default function VideoPreview({
 
   return (
     <div
-      className="relative w-full h-full flex flex-col items-center justify-center p-12"
+      className="relative w-full h-full flex flex-col items-center justify-center p-4"
       style={{
         backgroundColor: theme.backgroundColor,
         color: theme.textColor,
@@ -32,26 +32,26 @@ export default function VideoPreview({
       }}
     >
       <h1
-        className="text-5xl font-bold mb-8 text-center"
+        className="text-xl font-bold mb-3 text-center"
         style={{ color: theme.primaryColor }}
       >
         {quiz.title}
       </h1>
 
-      <div className="text-3xl font-semibold mb-12 text-center leading-relaxed">
+      <div className="text-sm font-semibold mb-4 text-center leading-tight px-2">
         {currentQuestion.question}
       </div>
 
-      <div className="w-full max-w-2xl space-y-4">
+      <div className="w-full space-y-2 px-2">
         {currentQuestion.options.map((option, index) => {
           const isCorrect = index === currentQuestion.correctAnswer;
           return (
             <div
               key={index}
-              className={`p-6 rounded-xl text-2xl ${
+              className={`p-2 rounded-lg text-xs ${
                 isCorrect
-                  ? "border-4 font-bold"
-                  : "border-2 border-transparent bg-white bg-opacity-10"
+                  ? "border-2 font-bold"
+                  : "border border-transparent bg-white bg-opacity-10"
               }`}
               style={{
                 backgroundColor: isCorrect
@@ -62,7 +62,7 @@ export default function VideoPreview({
             >
               {String.fromCharCode(65 + index)}. {option}
               {isCorrect && (
-                <span className="ml-4 text-2xl">✓</span>
+                <span className="ml-2 text-xs">✓</span>
               )}
             </div>
           );
@@ -71,18 +71,18 @@ export default function VideoPreview({
 
       {currentQuestion.explanation && (
         <div
-          className="mt-12 text-xl italic text-center"
+          className="mt-3 text-xs italic text-center px-2"
           style={{ color: theme.primaryColor }}
         >
           {currentQuestion.explanation}
         </div>
       )}
 
-      <div className="absolute bottom-8 right-8 text-xl opacity-70">
+      <div className="absolute bottom-2 right-2 text-xs opacity-70">
         {currentQuestionIndex + 1} / {quiz.questions.length}
       </div>
 
-      <div className="absolute bottom-8 left-8 flex space-x-2">
+      <div className="absolute bottom-2 left-2 flex space-x-1">
         <button
           onClick={() =>
             onQuestionChange(
@@ -91,7 +91,7 @@ export default function VideoPreview({
                 : quiz.questions.length - 1
             )
           }
-          className="px-4 py-2 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition"
+          className="px-2 py-1 text-xs bg-white bg-opacity-20 rounded hover:bg-opacity-30 transition"
         >
           ← Prev
         </button>
@@ -103,7 +103,7 @@ export default function VideoPreview({
                 : 0
             )
           }
-          className="px-4 py-2 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition"
+          className="px-2 py-1 text-xs bg-white bg-opacity-20 rounded hover:bg-opacity-30 transition"
         >
           Next →
         </button>

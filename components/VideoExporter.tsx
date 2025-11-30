@@ -74,7 +74,7 @@ export default function VideoExporter({ quiz }: VideoExporterProps) {
       <h2 className="text-2xl font-bold mb-6 text-gray-900">Export Video</h2>
 
       <div className="mb-6">
-        <div className="bg-black rounded-lg overflow-hidden mb-4" style={{ aspectRatio: "9/16" }}>
+        <div className="bg-black rounded-lg overflow-hidden mb-4 mx-auto" style={{ aspectRatio: "9/16", maxWidth: "320px", maxHeight: "568px" }}>
           <VideoPreview
             quiz={quiz}
             currentQuestionIndex={currentQuestionIndex}
