@@ -9,41 +9,11 @@ interface ThemeSelectorProps {
 
 const themes: Array<{ name: string; theme: NonNullable<Quiz["theme"]> }> = [
   {
-    name: "Classic Blue",
+    name: "Classic",
     theme: {
       primaryColor: "#3B82F6",
       secondaryColor: "#1E40AF",
       backgroundColor: "#000000",
-      textColor: "#FFFFFF",
-      fontFamily: "Inter, sans-serif",
-    },
-  },
-  {
-    name: "Modern Purple",
-    theme: {
-      primaryColor: "#8B5CF6",
-      secondaryColor: "#6D28D9",
-      backgroundColor: "#0F0F23",
-      textColor: "#FFFFFF",
-      fontFamily: "Inter, sans-serif",
-    },
-  },
-  {
-    name: "Vibrant Orange",
-    theme: {
-      primaryColor: "#F97316",
-      secondaryColor: "#EA580C",
-      backgroundColor: "#1C1C1C",
-      textColor: "#FFFFFF",
-      fontFamily: "Inter, sans-serif",
-    },
-  },
-  {
-    name: "Christmas",
-    theme: {
-      primaryColor: "#DC2626",
-      secondaryColor: "#16A34A",
-      backgroundColor: "#0F2027",
       textColor: "#FFFFFF",
       fontFamily: "Inter, sans-serif",
     },
@@ -57,7 +27,7 @@ export default function ThemeSelector({ quiz, onThemeSelected }: ThemeSelectorPr
     <div className="max-w-4xl mx-auto">
       <h2 className="text-2xl font-bold mb-6 text-gray-900">Choose Theme</h2>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+      <div className="grid grid-cols-1 gap-6 mb-6">
         {themes.map((themeOption, index) => {
           const isSelected =
             currentTheme.primaryColor === themeOption.theme.primaryColor &&
