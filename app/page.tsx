@@ -4,11 +4,12 @@ import { useState } from "react";
 import { Quiz, TokenUsage } from "@/types/quiz";
 import QuizGenerator from "@/components/QuizGenerator";
 import QuizEditor from "@/components/QuizEditor";
+import ThemeSelector from "@/components/ThemeSelector";
 import VideoExporter from "@/components/VideoExporter";
 
 export default function Home() {
   const [quiz, setQuiz] = useState<Quiz | null>(null);
-  const [step, setStep] = useState<"generate" | "edit" | "export">("generate");
+  const [step, setStep] = useState<"generate" | "edit" | "theme" | "export">("generate");
   const [tokenUsage, setTokenUsage] = useState<TokenUsage | null>(null);
 
   const handleQuizGenerated = (generatedQuiz: Quiz, usage: TokenUsage | null) => {
@@ -19,6 +20,13 @@ export default function Home() {
 
   const handleQuizUpdated = (updatedQuiz: Quiz) => {
     setQuiz(updatedQuiz);
+  };
+
+  const handleThemeSelected = (theme: Quiz["theme"]) => {
+    if (quiz) {
+      const updatedQuiz = { ...quiz, theme };
+      setQuiz(updatedQuiz);
+    }
   };
 
   return (
@@ -34,10 +42,10 @@ export default function Home() {
         </header>
 
         <div className="bg-white rounded-lg shadow-xl p-6">
-          <nav className="flex justify-center mb-6 space-x-4">
+          <nav className="flex justify-center mb-6 space-x-2 flex-wrap">
             <button
               onClick={() => setStep("generate")}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                 step === "generate"
                   ? "bg-blue-600 text-white"
                   : "bg-gray-200 text-gray-700 hover:bg-gray-300"
@@ -48,7 +56,7 @@ export default function Home() {
             <button
               onClick={() => setStep("edit")}
               disabled={!quiz}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                 step === "edit"
                   ? "bg-blue-600 text-white"
                   : quiz
@@ -59,9 +67,22 @@ export default function Home() {
               2. Customize
             </button>
             <button
+              onClick={() => setStep("theme")}
+              disabled={!quiz}
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                step === "theme"
+                  ? "bg-blue-600 text-white"
+                  : quiz
+                  ? "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                  : "bg-gray-100 text-gray-400 cursor-not-allowed"
+              }`}
+            >
+              3. Theme
+            </button>
+            <button
               onClick={() => setStep("export")}
               disabled={!quiz}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                 step === "export"
                   ? "bg-blue-600 text-white"
                   : quiz
@@ -69,7 +90,7 @@ export default function Home() {
                   : "bg-gray-100 text-gray-400 cursor-not-allowed"
               }`}
             >
-              3. Export
+              4. Export
             </button>
           </nav>
 
@@ -79,6 +100,10 @@ export default function Home() {
 
           {step === "edit" && quiz && (
             <QuizEditor quiz={quiz} onQuizUpdated={handleQuizUpdated} />
+          )}
+
+          {step === "theme" && quiz && (
+            <ThemeSelector quiz={quiz} onThemeSelected={handleThemeSelected} />
           )}
 
           {step === "export" && quiz && <VideoExporter quiz={quiz} />}
