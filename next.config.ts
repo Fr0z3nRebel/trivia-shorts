@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  turbopack: {},
+  serverExternalPackages: [
+    "@remotion/bundler",
+    "@remotion/renderer",
+    "remotion",
+  ],
 };
 
 export default nextConfig;

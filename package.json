@@ -9,9 +9,16 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@remotion/bundler": "^4.0.379",
+    "@remotion/player": "^4.0.379",
+    "@remotion/renderer": "^4.0.379",
     "next": "16.0.5",
+    "openai": "^6.9.1",
     "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "react-dom": "19.2.0",
+    "remotion": "^4.0.379",
+    "server-only": "^0.0.1",
+    "zod": "^4.1.13"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
