@@ -2,10 +2,10 @@ import React from "react";
 
 interface QuizTitleProps {
   title: string;
-  primaryColor: string;
+  textColor: string;
 }
 
-export function QuizTitle({ title, primaryColor }: QuizTitleProps) {
+export function QuizTitle({ title, textColor }: QuizTitleProps) {
   return (
     <h1
       style={{
@@ -13,7 +13,7 @@ export function QuizTitle({ title, primaryColor }: QuizTitleProps) {
         fontWeight: "bold",
         marginBottom: "40px",
         textAlign: "center",
-        color: primaryColor,
+        color: textColor,
       }}
     >
       {title}

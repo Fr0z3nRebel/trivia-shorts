@@ -2,13 +2,13 @@ import React from "react";
 
 interface QuizExplanationProps {
   explanation: string | undefined;
-  primaryColor: string;
+  textColor: string;
   show?: boolean;
 }
 
 export function QuizExplanation({
   explanation,
-  primaryColor,
+  textColor,
   show = true,
 }: QuizExplanationProps) {
   return (
@@ -18,7 +18,7 @@ export function QuizExplanation({
         fontSize: "32px",
         fontStyle: "italic",
         textAlign: "center",
-        color: primaryColor,
+        color: textColor,
         minHeight: "96px",
         display: "flex",
         alignItems: "flex-start",

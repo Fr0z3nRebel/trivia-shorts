@@ -87,7 +87,7 @@ export function ClassicBlueTheme({
           zIndex: 1,
         }}
       >
-        <QuizTitle title={quiz.title} primaryColor={theme.primaryColor} />
+        <QuizTitle title={quiz.title} textColor={theme.textColor} />
         <QuizQuestionComponent question={currentQuestion.question} />
         <ProgressBar
           progress={progressBarProgress}
@@ -103,7 +103,7 @@ export function ClassicBlueTheme({
         />
         <QuizExplanation
           explanation={currentQuestion.explanation}
-          primaryColor={theme.primaryColor}
+          textColor={theme.textColor}
           show={showAnswer}
         />
         <QuestionCounter

@@ -48,8 +48,46 @@ export default function QuizCustomizer({ quiz, onQuizUpdated }: QuizCustomizerPr
     onQuizUpdated(updatedQuiz);
   }, [customTheme]);
 
+  // Convert RGB to hex
+  const rgbToHex = (r: number, g: number, b: number): string => {
+    return "#" + [r, g, b].map(x => {
+      const hex = x.toString(16);
+      return hex.length === 1 ? "0" + hex : hex;
+    }).join("");
+  };
+
+  // Calculate readable text color based on brightness (0-100)
+  // Lower brightness = darker image = lighter text
+  // Higher brightness = lighter image = darker text
+  const getReadableTextColor = (brightness: number): string => {
+    // Brightness 0-50: darker image, use light colors
+    // Brightness 50-100: lighter image, use dark colors
+    let gray: number;
+    if (brightness <= 50) {
+      // Interpolate from white to light gray as brightness increases
+      const factor = brightness / 50; // 0 to 1
+      gray = Math.floor(255 - (factor * 100)); // 255 to 155
+    } else {
+      // Interpolate from dark gray to black as brightness increases
+      const factor = (brightness - 50) / 50; // 0 to 1
+      gray = Math.floor(155 - (factor * 155)); // 155 to 0
+    }
+    return rgbToHex(gray, gray, gray);
+  };
+
   const handleColorChange = (key: string, value: string | number) => {
-    setCustomTheme((prev) => ({ ...prev, [key]: value }));
+    setCustomTheme((prev) => {
+      const updated = { ...prev, [key]: value };
+      
+      // Auto-adjust text color when brightness changes
+      if (key === "backgroundImageBrightness" && prev.backgroundImage) {
+        const brightness = typeof value === "number" ? value : (prev.backgroundImageBrightness || 50);
+        const readableColor = getReadableTextColor(brightness);
+        updated.textColor = readableColor;
+      }
+      
+      return updated;
+    });
   };
 
   const handleBackgroundImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,11 +96,16 @@ export default function QuizCustomizer({ quiz, onQuizUpdated }: QuizCustomizerPr
       const reader = new FileReader();
       reader.onloadend = () => {
         const base64String = reader.result as string;
-        setCustomTheme((prev) => ({
-          ...prev,
-          backgroundImage: base64String,
-          backgroundImageBrightness: prev.backgroundImageBrightness || 50,
-        }));
+        setCustomTheme((prev) => {
+          const brightness = prev.backgroundImageBrightness || 50;
+          const readableColor = getReadableTextColor(brightness);
+          return {
+            ...prev,
+            backgroundImage: base64String,
+            backgroundImageBrightness: brightness,
+            textColor: readableColor,
+          };
+        });
       };
       reader.readAsDataURL(file);
     }
@@ -70,6 +113,106 @@ export default function QuizCustomizer({ quiz, onQuizUpdated }: QuizCustomizerPr
 
   const removeBackgroundImage = () => {
     setCustomTheme((prev) => ({ ...prev, backgroundImage: undefined }));
+  };
+
+  const handleAutoColor = async () => {
+    if (!customTheme.backgroundImage) return;
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = reject;
+      img.src = customTheme.backgroundImage!;
+    });
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Use a smaller canvas for performance (sample at lower resolution)
+    const sampleSize = 200;
+    canvas.width = sampleSize;
+    canvas.height = sampleSize;
+    
+    // Draw image to canvas
+    ctx.drawImage(img, 0, 0, sampleSize, sampleSize);
+    
+    // Sample pixels from different regions
+    const samples: { r: number; g: number; b: number }[] = [];
+    const samplePoints = [
+      { x: 0.25, y: 0.25 }, // Top-left
+      { x: 0.75, y: 0.25 }, // Top-right
+      { x: 0.5, y: 0.5 },   // Center
+      { x: 0.25, y: 0.75 }, // Bottom-left
+      { x: 0.75, y: 0.75 }, // Bottom-right
+    ];
+
+    for (const point of samplePoints) {
+      const x = Math.floor(point.x * sampleSize);
+      const y = Math.floor(point.y * sampleSize);
+      const imageData = ctx.getImageData(x, y, 1, 1);
+      const [r, g, b] = imageData.data;
+      samples.push({ r, g, b });
+    }
+
+    // Calculate average color
+    const avgColor = {
+      r: Math.floor(samples.reduce((sum, s) => sum + s.r, 0) / samples.length),
+      g: Math.floor(samples.reduce((sum, s) => sum + s.g, 0) / samples.length),
+      b: Math.floor(samples.reduce((sum, s) => sum + s.b, 0) / samples.length),
+    };
+
+    // Calculate brightness (using relative luminance formula)
+    const brightness = (0.299 * avgColor.r + 0.587 * avgColor.g + 0.114 * avgColor.b) / 255;
+    
+    // Determine if background is light or dark
+    const isLight = brightness > 0.5;
+    
+    // Calculate text color based on brightness slider
+    const sliderBrightness = customTheme.backgroundImageBrightness || 50;
+    const textColor = getReadableTextColor(sliderBrightness);
+    
+    // Find the most vibrant color from samples for primary color
+    let maxSaturation = 0;
+    let vibrantColor = avgColor;
+    
+    for (const sample of samples) {
+      const max = Math.max(sample.r, sample.g, sample.b);
+      const min = Math.min(sample.r, sample.g, sample.b);
+      const saturation = max === 0 ? 0 : (max - min) / max;
+      
+      if (saturation > maxSaturation) {
+        maxSaturation = saturation;
+        vibrantColor = sample;
+      }
+    }
+
+    const primaryColor = rgbToHex(vibrantColor.r, vibrantColor.g, vibrantColor.b);
+    
+    // Create a darker/lighter version for secondary color
+    const adjustBrightness = (r: number, g: number, b: number, factor: number) => {
+      return {
+        r: Math.max(0, Math.min(255, Math.floor(r * factor))),
+        g: Math.max(0, Math.min(255, Math.floor(g * factor))),
+        b: Math.max(0, Math.min(255, Math.floor(b * factor))),
+      };
+    };
+
+    const secondaryAdjusted = isLight
+      ? adjustBrightness(vibrantColor.r, vibrantColor.g, vibrantColor.b, 0.7)
+      : adjustBrightness(vibrantColor.r, vibrantColor.g, vibrantColor.b, 1.3);
+    const secondaryColor = rgbToHex(secondaryAdjusted.r, secondaryAdjusted.g, secondaryAdjusted.b);
+
+    // Update theme with auto-generated colors
+    setCustomTheme((prev) => ({
+      ...prev,
+      primaryColor,
+      secondaryColor,
+      textColor,
+      backgroundColor: prev.backgroundColor || (isLight ? "#FFFFFF" : "#000000"),
+    }));
   };
 
   return (
@@ -217,6 +360,12 @@ export default function QuizCustomizer({ quiz, onQuizUpdated }: QuizCustomizerPr
                     <span>Lighter</span>
                   </div>
                 </div>
+                <button
+                  onClick={handleAutoColor}
+                  className="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors text-sm font-semibold"
+                >
+                  🎨 Auto Color
+                </button>
                 <button
                   onClick={removeBackgroundImage}
                   className="w-full px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm"
