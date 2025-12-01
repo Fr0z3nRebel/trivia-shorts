@@ -364,7 +364,7 @@ export default function QuizCustomizer({ quiz, onQuizUpdated }: QuizCustomizerPr
                   onClick={handleAutoColor}
                   className="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors text-sm font-semibold"
                 >
-                  🎨 Auto Color
+                  🎨 Suggest Colors
                 </button>
                 <button
                   onClick={removeBackgroundImage}
