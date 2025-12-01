@@ -5,17 +5,18 @@ import { Quiz, TokenUsage } from "@/types/quiz";
 import QuizGenerator from "@/components/QuizGenerator";
 import QuizEditor from "@/components/QuizEditor";
 import ThemeSelector from "@/components/ThemeSelector";
+import QuizCustomizer from "@/components/QuizCustomizer";
 import VideoExporter from "@/components/VideoExporter";
 
 export default function Home() {
   const [quiz, setQuiz] = useState<Quiz | null>(null);
-  const [step, setStep] = useState<"generate" | "edit" | "theme" | "export">("generate");
+  const [step, setStep] = useState<"generate" | "refine" | "theme" | "customize" | "export">("generate");
   const [tokenUsage, setTokenUsage] = useState<TokenUsage | null>(null);
 
   const handleQuizGenerated = (generatedQuiz: Quiz, usage: TokenUsage | null) => {
     setQuiz(generatedQuiz);
     setTokenUsage(usage);
-    setStep("edit");
+    setStep("refine");
   };
 
   const handleQuizUpdated = (updatedQuiz: Quiz) => {
@@ -54,17 +55,17 @@ export default function Home() {
               1. Generate
             </button>
             <button
-              onClick={() => setStep("edit")}
+              onClick={() => setStep("refine")}
               disabled={!quiz}
               className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                step === "edit"
+                step === "refine"
                   ? "bg-blue-600 text-white"
                   : quiz
                   ? "bg-gray-200 text-gray-700 hover:bg-gray-300"
                   : "bg-gray-100 text-gray-400 cursor-not-allowed"
               }`}
             >
-              2. Customize
+              2. Refine
             </button>
             <button
               onClick={() => setStep("theme")}
@@ -80,6 +81,19 @@ export default function Home() {
               3. Theme
             </button>
             <button
+              onClick={() => setStep("customize")}
+              disabled={!quiz}
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                step === "customize"
+                  ? "bg-blue-600 text-white"
+                  : quiz
+                  ? "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                  : "bg-gray-100 text-gray-400 cursor-not-allowed"
+              }`}
+            >
+              4. Customize
+            </button>
+            <button
               onClick={() => setStep("export")}
               disabled={!quiz}
               className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -90,7 +104,7 @@ export default function Home() {
                   : "bg-gray-100 text-gray-400 cursor-not-allowed"
               }`}
             >
-              4. Export
+              5. Export
             </button>
           </nav>
 
@@ -98,12 +112,16 @@ export default function Home() {
             <QuizGenerator onQuizGenerated={handleQuizGenerated} />
           )}
 
-          {step === "edit" && quiz && (
+          {step === "refine" && quiz && (
             <QuizEditor quiz={quiz} onQuizUpdated={handleQuizUpdated} />
           )}
 
           {step === "theme" && quiz && (
             <ThemeSelector quiz={quiz} onThemeSelected={handleThemeSelected} />
+          )}
+
+          {step === "customize" && quiz && (
+            <QuizCustomizer quiz={quiz} onQuizUpdated={handleQuizUpdated} />
           )}
 
           {step === "export" && quiz && <VideoExporter quiz={quiz} />}

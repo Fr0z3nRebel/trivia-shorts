@@ -7,10 +7,9 @@ export interface ThemeComponentProps {
   currentQuestion: QuizQuestion;
   currentQuestionIndex: number;
   showAnswer: boolean;
-  progressBarProgress: number; // 0 to 1 for remotion, 0 to 100 for client
+  progressBarProgress: number; // 0 to 100
   fadeIn?: number;
   slideUp?: number;
-  variant?: "remotion" | "client";
   alwaysShowProgressBar?: boolean; // For preview mode
 }
 

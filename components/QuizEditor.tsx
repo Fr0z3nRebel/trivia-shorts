@@ -56,7 +56,7 @@ export default function QuizEditor({ quiz, onQuizUpdated }: QuizEditorProps) {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold mb-4 text-gray-900">Customize Quiz</h2>
+        <h2 className="text-2xl font-bold mb-4 text-gray-900">Refine Quiz</h2>
         
         <div className="mb-4">
           <label className="block text-sm font-medium text-gray-700 mb-2">

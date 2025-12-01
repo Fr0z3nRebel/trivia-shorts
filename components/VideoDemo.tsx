@@ -55,7 +55,6 @@ export default function VideoDemo({ quiz, isPlaying, onTogglePlay }: VideoDemoPr
     progressBarProgress,
     fadeIn,
     slideUp,
-    variant: "client",
   });
 }
 

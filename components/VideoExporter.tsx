@@ -148,19 +148,28 @@ export default function VideoExporter({ quiz }: VideoExporterProps) {
         </div>
 
         <div className="bg-black rounded-lg overflow-hidden mb-4 mx-auto" style={{ aspectRatio: "9/16", maxWidth: "320px", maxHeight: "568px" }}>
-          {showDemo ? (
-            <VideoDemo
-              quiz={quiz}
-              isPlaying={isPlaying}
-              onTogglePlay={() => setIsPlaying(!isPlaying)}
-            />
-          ) : (
-            <VideoPreview
-              quiz={quiz}
-              currentQuestionIndex={currentQuestionIndex}
-              onQuestionChange={setCurrentQuestionIndex}
-            />
-          )}
+          <div
+            style={{
+              width: "1080px",
+              height: "1920px",
+              transform: "scale(0.2963)", // 320/1080 = 0.2963
+              transformOrigin: "top left",
+            }}
+          >
+            {showDemo ? (
+              <VideoDemo
+                quiz={quiz}
+                isPlaying={isPlaying}
+                onTogglePlay={() => setIsPlaying(!isPlaying)}
+              />
+            ) : (
+              <VideoPreview
+                quiz={quiz}
+                currentQuestionIndex={currentQuestionIndex}
+                onQuestionChange={setCurrentQuestionIndex}
+              />
+            )}
+          </div>
         </div>
 
         {showDemo ? (

@@ -23,7 +23,8 @@ export const QuizComposition: React.FC<QuizCompositionProps> = ({ quiz }) => {
   // Progress bar: fills completely at 58% of question time, giving clear buffer before answer at 60%
   const progressBarEndFrame = FRAMES_PER_QUESTION * 0.58;
   // Use linear calculation to ensure smooth, constant speed
-  const progressBarProgress = Math.min(questionFrame / progressBarEndFrame, 1);
+  // Convert to percentage (0-100) for ProgressBar component
+  const progressBarProgress = Math.min((questionFrame / progressBarEndFrame) * 100, 100);
 
   const fadeIn = interpolate(questionFrame, [0, 30], [0, 1], {
     extrapolateRight: "clamp",
@@ -41,7 +42,6 @@ export const QuizComposition: React.FC<QuizCompositionProps> = ({ quiz }) => {
     progressBarProgress,
     fadeIn,
     slideUp,
-    variant: "remotion",
   });
 };
 

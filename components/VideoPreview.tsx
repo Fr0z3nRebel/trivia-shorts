@@ -25,7 +25,6 @@ export default function VideoPreview({
     progressBarProgress: 60, // Show 60% progress in preview
     fadeIn: 1,
     slideUp: 0,
-    variant: "client",
     alwaysShowProgressBar: true, // Always show progress bar in preview
   });
 }
