@@ -48,7 +48,7 @@ export default function QuizCustomizer({ quiz, onQuizUpdated }: QuizCustomizerPr
     onQuizUpdated(updatedQuiz);
   }, [customTheme]);
 
-  const handleColorChange = (key: string, value: string) => {
+  const handleColorChange = (key: string, value: string | number) => {
     setCustomTheme((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -58,7 +58,11 @@ export default function QuizCustomizer({ quiz, onQuizUpdated }: QuizCustomizerPr
       const reader = new FileReader();
       reader.onloadend = () => {
         const base64String = reader.result as string;
-        setCustomTheme((prev) => ({ ...prev, backgroundImage: base64String }));
+        setCustomTheme((prev) => ({
+          ...prev,
+          backgroundImage: base64String,
+          backgroundImageBrightness: prev.backgroundImageBrightness || 50,
+        }));
       };
       reader.readAsDataURL(file);
     }
@@ -179,13 +183,39 @@ export default function QuizCustomizer({ quiz, onQuizUpdated }: QuizCustomizerPr
               Background Image (Optional)
             </label>
             {customTheme.backgroundImage ? (
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <div className="relative w-full h-32 rounded-lg overflow-hidden border border-gray-300">
                   <img
                     src={customTheme.backgroundImage}
                     alt="Background preview"
                     className="w-full h-full object-cover"
+                    style={{
+                      filter: `brightness(${(customTheme.backgroundImageBrightness || 50) / 50})`,
+                    }}
                   />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-600 mb-2">
+                    Brightness: {customTheme.backgroundImageBrightness || 50}%
+                  </label>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={customTheme.backgroundImageBrightness || 50}
+                    onChange={(e) =>
+                      handleColorChange("backgroundImageBrightness", Number(e.target.value))
+                    }
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                    style={{
+                      background: `linear-gradient(to right, #000 0%, #fff 100%)`,
+                    }}
+                  />
+                  <div className="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>Darker</span>
+                    <span>Normal</span>
+                    <span>Lighter</span>
+                  </div>
                 </div>
                 <button
                   onClick={removeBackgroundImage}

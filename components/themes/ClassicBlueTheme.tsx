@@ -38,6 +38,10 @@ export function ClassicBlueTheme({
 }: ClassicBlueThemeProps) {
   const theme: NonNullable<Quiz["theme"]> = { ...THEME, ...(quiz.theme || {}) };
 
+  // Calculate brightness filter: 0-100 maps to 0.1-2.0 (50 = 1.0 = normal)
+  const brightness = theme.backgroundImageBrightness ?? 50;
+  const brightnessFilter = brightness / 50; // 0 = 0, 50 = 1.0, 100 = 2.0
+
   return (
     <div
       style={{
@@ -46,14 +50,29 @@ export function ClassicBlueTheme({
         height: "100%",
         overflow: "hidden",
         backgroundColor: theme.backgroundColor,
-        backgroundImage: theme.backgroundImage ? `url(${theme.backgroundImage})` : undefined,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
       }}
     >
+      {/* Background image layer with brightness filter */}
+      {theme.backgroundImage && (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            backgroundImage: `url(${theme.backgroundImage})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+            filter: `brightness(${brightnessFilter})`,
+            zIndex: 0,
+          }}
+        />
+      )}
       <div
         style={{
+          position: "relative",
           width: "100%",
           height: "100%",
           display: "flex",
@@ -65,6 +84,7 @@ export function ClassicBlueTheme({
           fontFamily: theme.fontFamily,
           opacity: fadeIn,
           transform: `translateY(${slideUp}px)`,
+          zIndex: 1,
         }}
       >
         <QuizTitle title={quiz.title} primaryColor={theme.primaryColor} />

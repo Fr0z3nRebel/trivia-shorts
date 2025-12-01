@@ -18,6 +18,7 @@ export const QuizSchema = z.object({
     textColor: z.string().default("#FFFFFF"),
     fontFamily: z.string().default("Inter"),
     backgroundImage: z.string().optional(), // URL or base64
+    backgroundImageBrightness: z.number().min(0).max(100).default(50).optional(), // 0-100, 50 is normal
   }).optional(),
 });
 

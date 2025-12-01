@@ -19,14 +19,14 @@ export function QuizExplanation({
         fontStyle: "italic",
         textAlign: "center",
         color: primaryColor,
-        height: "96px",
+        minHeight: "96px",
         display: "flex",
-        alignItems: "center",
+        alignItems: "flex-start",
         justifyContent: "center",
-        padding: "0 20px",
+        padding: "20px",
         opacity: show && explanation ? 1 : 0,
         transition: "opacity 0.3s",
-        overflow: "hidden",
+        width: "100%",
       }}
     >
       {explanation || ""}
